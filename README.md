@@ -42,7 +42,24 @@
 
 <br />
 
-### `/// 03 — CURRENT FOCUS`
+### `/// 03 — CONTRIBUTION MATRIX`
+
+<p align="center">
+  <a href="https://github.com/mkaif232646">
+    <img src="https://ghchart.rshah.org/72A4E0/mkaif232646" alt="Mohammad Kaif's live GitHub contribution chart" width="100%" />
+  </a>
+</p>
+<p align="center">
+  <img src="https://github-readme-activity-graph.ashutosh-dwivedi0710.workers.dev/graph?username=mkaif232646&amp;bg_color=090B0F&amp;color=9AA5B5&amp;title_color=F2F3EE&amp;line=72A4E0&amp;point=6EE7D8&amp;area=true&amp;area_color=72A4E0&amp;hide_border=true&amp;radius=0&amp;custom_title=Contribution%20Activity%20—%20Last%2031%20Days" alt="Mohammad Kaif's live GitHub contribution activity graph for the last 31 days" width="100%" />
+</p>
+
+<div align="center">
+<sub><code>LIVE // updates automatically as I contribute</code></sub>
+</div>
+
+<br />
+
+### `/// 04 — CURRENT FOCUS`
 
 > *Studying AIML, strengthening my Python, and learning machine learning — with the goal of building intelligent, useful applications.*
 
