@@ -57,7 +57,7 @@
   </a>
 </p>
 <p align="center">
-  <img src="https://github-readme-activity-graph.ashutosh-dwivedi0710.workers.dev/graph?username=mkaif232646&amp;bg_color=090B0F&amp;color=9AA5B5&amp;title_color=F2F3EE&amp;line=72A4E0&amp;point=6EE7D8&amp;area=true&amp;area_color=72A4E0&amp;hide_border=true&amp;radius=0&amp;custom_title=Contribution%20Activity%20—%20Last%2031%20Days" alt="Mohammad Kaif's live GitHub contribution activity graph for the last 31 days" width="100%" />
+  <img src="https://github-readme-activity-graph.ashutosh-dwivedi0710.workers.dev/graph?username=mkaif232646&amp;theme=react-dark&amp;hide_border=true&amp;custom_title=Contribution%20Activity" alt="Mohammad Kaif's live GitHub contribution activity graph for the last 31 days" width="100%" />
 </p>
 
 <div align="center">
