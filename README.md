@@ -41,19 +41,11 @@
 
 <br />
 
-### `/// 02 — LEARNING MATRIX`
-
-<p align="center">
-  <img src="./assets/learning-matrix.svg" alt="Learning matrix: Python, machine learning, AIML, and Git and GitHub" width="100%" />
-</p>
-
-<br />
-
-### `/// 03 — CONTRIBUTION MATRIX`
+### `/// 02 — CONTRIBUTION MATRIX`
 
 <p align="center">
   <a href="https://github.com/mkaif232646">
-    <img src="https://ghchart.rshah.org/72A4E0/mkaif232646" alt="Mohammad Kaif's live GitHub contribution chart" width="100%" />
+    <img src="./assets/contribution-matrix.svg" alt="Mohammad Kaif's GitHub contribution matrix — 52 weeks, optical feed" width="100%" />
   </a>
 </p>
 <p align="center">
@@ -61,8 +53,16 @@
 </p>
 
 <div align="center">
-<sub><code>LIVE // updates automatically as I contribute</code></sub>
+<sub><code>LIVE // syncs automatically as I contribute</code></sub>
 </div>
+
+<br />
+
+### `/// 03 — LEARNING MATRIX`
+
+<p align="center">
+  <img src="./assets/learning-matrix.svg" alt="Learning matrix: Python, machine learning, AIML, and Git and GitHub" width="100%" />
+</p>
 
 <br />
 
