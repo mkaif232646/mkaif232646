@@ -23,7 +23,7 @@ from pathlib import Path
 BG = "#090B0F"
 PANEL = "#10141D"
 INK = "#F2F3EE"
-MUTED = "#9AA5B5"
+MUTED = "#C3CCD8"
 DIM = "#7E8898"
 LINE = "#343B48"
 BLUE = "#72A4E0"
@@ -31,13 +31,13 @@ CYAN = "#6EE7D8"
 MONO = "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace"
 
 # Contribution intensity colours, level 0 (none) to 4 (most).
-LEVEL_FILL = ["#131A26", "#1D3A5F", "#2F5F9E", "#72A4E0", "#EAF3FF"]
-LEVEL_OPACITY = [0.72, 0.92, 0.95, 0.98, 1.0]
+LEVEL_FILL = ["#334155", "#274B73", "#3D6EA8", "#7FB0E6", "#F2F7FF"]
+LEVEL_OPACITY = [0.34, 0.88, 0.92, 0.97, 1.0]
 
-W, H = 1200, 360
-CELL, GAP = 15, 4
+W, H = 1200, 330
+CELL, GAP = 16, 4
 STEP = CELL + GAP
-GRID_X, GRID_Y = 104, 122
+GRID_X, GRID_Y = 72, 88
 
 
 def fetch_calendar(user: str) -> dict[date, int]:
@@ -77,11 +77,6 @@ def seed_calendar(path: Path) -> dict[date, int]:
     return calendar
 
 
-def frame(w: int, h: int) -> str:
-    return f"""
-  <rect x="1" y="1" width="{w-2}" height="{h-2}" fill="none" stroke="{LINE}" stroke-width="1.5" stroke-dasharray="10 6"/>
-  <path d="M 1 16 L 1 1 L 16 1 M {w-16} 1 L {w-1} 1 L {w-1} 16 M 1 {h-16} L 1 {h-1} L 16 {h-1} M {w-16} {h-1} L {w-1} {h-1} L {w-1} {h-16}" fill="none" stroke="{INK}" stroke-width="2.2"/>"""
-
 
 def barcode(x: int, y: int, h: int = 20) -> str:
     out, cx = [], x
@@ -93,115 +88,106 @@ def barcode(x: int, y: int, h: int = 20) -> str:
     return "".join(out)
 
 
-def eye(cx: int, cy: int, flip: bool = False) -> str:
-    """One dithered eye: almond outline, iris, pupil, brow arc."""
-    w, h = 440, 196
-    x0, x1 = cx - w // 2, cx + w // 2
-    pupil_dx = -26 if flip else 26
-    return f"""
-  <g>
-    <path d="M {x0} {cy} Q {cx} {cy-h} {x1} {cy} Q {cx} {cy+h} {x0} {cy} Z"
-          fill="#0D1521" fill-opacity="0.88" stroke="{INK}" stroke-opacity="0.34" stroke-width="2"/>
-    <path d="M {x0} {cy} Q {cx} {cy-h} {x1} {cy} Q {cx} {cy+h} {x0} {cy} Z" fill="url(#dither)"/>
-    <path d="M {x0+18} {cy-h//2-34} Q {cx} {cy-h-58} {x1-18} {cy-h//2-34}"
-          fill="none" stroke="{INK}" stroke-opacity="0.28" stroke-width="7" stroke-linecap="round"/>
-    <circle cx="{cx+pupil_dx}" cy="{cy}" r="62" fill="#0A1019" stroke="{BLUE}" stroke-opacity="0.75" stroke-width="3"/>
-    <circle cx="{cx+pupil_dx}" cy="{cy}" r="62" fill="url(#dither)"/>
-    <circle cx="{cx+pupil_dx}" cy="{cy}" r="27" fill="#04070B" stroke="{CYAN}" stroke-opacity="0.8" stroke-width="2"/>
-    <circle cx="{cx+pupil_dx+13}" cy="{cy-14}" r="6" fill="{INK}" fill-opacity="0.9"/>
-    <path d="M {x0+30} {cy+52} Q {cx} {cy+h-18} {x1-30} {cy+52}"
-          fill="none" stroke="{BLUE}" stroke-opacity="0.22" stroke-width="2"/>
-  </g>"""
+
+def shade(luminance: float) -> str:
+    """Duotone shade for an empty cell, from the artwork brightness under it."""
+    t = min(1.0, (luminance * 1.9) ** 0.85)
+    stops = [(14, 20, 29), (70, 88, 110), (199, 213, 228)]
+    if t < 0.55:
+        a, b, u = stops[0], stops[1], t / 0.55
+    else:
+        a, b, u = stops[1], stops[2], (t - 0.55) / 0.45
+    rgb = tuple(int(a[i] + (b[i] - a[i]) * u) for i in range(3))
+    return "#%02x%02x%02x" % rgb
 
 
-def render(user: str, calendar: dict[date, int]) -> str:
+def render(user: str, calendar: dict[date, int], eyes_b64: str,
+           luminance: list[float]) -> str:
     days = sorted(calendar)
     first = days[0]
     # GitHub calendars start on a Sunday; column = whole weeks from there.
     first -= timedelta(days=(first.weekday() + 1) % 7)
-    total_active = sum(1 for level in calendar.values() if level > 0)
     latest_active = max((d for d, lv in calendar.items() if lv > 0), default=None)
 
     cells = []
-    month_labels = []
-    seen_months = set()
     for day in days:
         col = (day - first).days // 7
         row = (day.weekday() + 1) % 7  # Sunday = 0
         x = GRID_X + col * STEP
         y = GRID_Y + row * STEP
         level = max(0, min(4, calendar[day]))
-        stroke = ' stroke="#FFFFFF" stroke-width="1.6"' if day == latest_active else ""
+        stroke = (
+            ' stroke="#FFFFFF" stroke-width="1.6"'
+            if day == latest_active
+            else ' stroke="#B4C8E1" stroke-opacity="0.5" stroke-width="0.7"'
+        )
         pulse = ""
         if day == latest_active:
             pulse = (
                 '<animate attributeName="opacity" values="1;0.45;1" '
                 'dur="2.2s" repeatCount="indefinite"/>'
             )
+        if level == 0 and col < 53:
+            fill, opacity = shade(luminance[row * 53 + col]), 0.92
+        else:
+            fill, opacity = LEVEL_FILL[level], LEVEL_OPACITY[level]
         cells.append(
             f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" '
-            f'fill="{LEVEL_FILL[level]}" fill-opacity="{LEVEL_OPACITY[level]}"{stroke}>'
+            f'fill="{fill}" fill-opacity="{opacity}"{stroke}>'
             f"<title>{day.isoformat()} — level {level}</title>{pulse}</rect>"
         )
-        if day.day <= 7 and (day.year, day.month) not in seen_months and col < 51:
-            seen_months.add((day.year, day.month))
-            month_labels.append(
-                f'<text x="{x}" y="{GRID_Y-12}" font-family="{MONO}" font-size="10.5" '
-                f'letter-spacing="1" fill="{DIM}">{day.strftime("%b").upper()}</text>'
-            )
-
     grid_w = 53 * STEP - GAP
     legend = "".join(
-        f'<rect x="{196 + i*22}" y="306" width="14" height="14" fill="{LEVEL_FILL[i+1]}"/>'
+        f'<rect x="{196 + i*20}" y="282" width="13" height="13" '
+        f'fill="{LEVEL_FILL[i+1]}" fill-opacity="{LEVEL_OPACITY[i+1]}"/>'
         for i in range(4)
     )
-    weekday_labels = "".join(
-        f'<text x="{GRID_X-14}" y="{GRID_Y + row*STEP + 12}" text-anchor="end" '
-        f'font-family="{MONO}" font-size="10" fill="{DIM}">{label}</text>'
-        for row, label in [(1, "MON"), (3, "WED"), (5, "FRI")]
-    )
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{user} GitHub contribution matrix, last 52 weeks">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{user} GitHub contribution matrix, last 52 weeks">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B1019"/>
-      <stop offset="0.55" stop-color="{BG}"/>
-      <stop offset="1" stop-color="#0A141F"/>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#04070C" stop-opacity="0.72"/>
+      <stop offset="0.22" stop-color="#04070C" stop-opacity="0.08"/>
+      <stop offset="0.78" stop-color="#04070C" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#04070C" stop-opacity="0.78"/>
     </linearGradient>
-    <pattern id="dither" width="9" height="9" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.35" fill="{INK}" fill-opacity="0.20"/>
-      <circle cx="6.5" cy="6.5" r="1" fill="{BLUE}" fill-opacity="0.24"/>
-    </pattern>
-    <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
-      <rect width="4" height="1" fill="#FFFFFF" fill-opacity="0.025"/>
+    <linearGradient id="vignette" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#04070C" stop-opacity="0.66"/>
+      <stop offset="0.14" stop-color="#04070C" stop-opacity="0"/>
+      <stop offset="0.86" stop-color="#04070C" stop-opacity="0"/>
+      <stop offset="1" stop-color="#04070C" stop-opacity="0.66"/>
+    </linearGradient>
+    <pattern id="dither" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1.6" cy="1.6" r="1.05" fill="#FFFFFF" fill-opacity="0.10"/>
+      <circle cx="5.2" cy="5.2" r="0.8" fill="{BLUE}" fill-opacity="0.12"/>
     </pattern>
   </defs>
-  <rect width="{W}" height="{H}" fill="url(#bg)"/>
-  {eye(348, 186)}
-  {eye(852, 186, flip=True)}
-  <rect width="{W}" height="{H}" fill="url(#scanlines)"/>
-  {frame(W, H)}
 
-  <rect x="24" y="22" width="{W-48}" height="34" fill="{PANEL}" fill-opacity="0.92"/>
-  <circle cx="44" cy="39" r="4" fill="{INK}"/><circle cx="60" cy="39" r="4" fill="{BLUE}"/><circle cx="76" cy="39" r="4" fill="#4B5565"/>
-  <text x="96" y="44" font-family="{MONO}" font-size="13" letter-spacing="2.2" fill="{MUTED}">CONTRIBUTION MATRIX // 52 WKS — OPTICAL FEED</text>
-  <circle cx="1046" cy="39" r="4.5" fill="{CYAN}">
-    <animate attributeName="opacity" values="1;0.25;1" dur="1.6s" repeatCount="indefinite"/>
-  </circle>
-  <text x="1062" y="44" font-family="{MONO}" font-size="12" letter-spacing="1.8" fill="{CYAN}">SCAN // LIVE</text>
+  <rect width="{W}" height="{H}" fill="#070B11"/>
+  <image x="0" y="0" width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice"
+         xlink:href="data:image/jpeg;base64,{eyes_b64}"/>
+  <rect width="{W}" height="{H}" fill="url(#dither)"/>
+  <rect width="{W}" height="{H}" fill="url(#shade)"/>
+  <rect width="{W}" height="{H}" fill="url(#vignette)"/>
 
-  {''.join(month_labels)}
-  {weekday_labels}
   {''.join(cells)}
-  <rect y="{GRID_Y-6}" width="2.5" height="{7*STEP+8}" fill="{CYAN}" opacity="0.55">
-    <animate attributeName="x" values="{GRID_X-8};{GRID_X+grid_w+6};{GRID_X-8}" dur="11s" repeatCount="indefinite"/>
+  <rect y="{GRID_Y-8}" width="2.5" height="{7*STEP+12}" fill="{CYAN}" opacity="0.5">
+    <animate attributeName="x" values="{GRID_X-10};{GRID_X+grid_w+8};{GRID_X-10}" dur="11s" repeatCount="indefinite"/>
   </rect>
 
-  <text x="44" y="318" font-family="{MONO}" font-size="11.5" letter-spacing="1.8" fill="{MUTED}">INTENSITY:</text>
+  <rect x="18" y="16" width="{W-36}" height="30" fill="#05080E" fill-opacity="0.78"/>
+  <circle cx="36" cy="31" r="3.6" fill="{INK}"/><circle cx="50" cy="31" r="3.6" fill="{BLUE}"/><circle cx="64" cy="31" r="3.6" fill="#4B5565"/>
+  <text x="82" y="36" font-family="{MONO}" font-size="12" letter-spacing="2" fill="{MUTED}">CONTRIBUTION MATRIX // 52 WKS — OPTICAL FEED</text>
+  <circle cx="1052" cy="31" r="4" fill="{CYAN}">
+    <animate attributeName="opacity" values="1;0.25;1" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <text x="1066" y="36" font-family="{MONO}" font-size="11.5" letter-spacing="1.8" fill="{CYAN}">SCAN // LIVE</text>
+
+  <text x="92" y="293" font-family="{MONO}" font-size="11" letter-spacing="1.8" fill="{MUTED}">INTENSITY:</text>
   {legend}
-  <text x="318" y="318" font-family="{MONO}" font-size="11.5" letter-spacing="1.6" fill="{BLUE}">TARGET: @{user.upper()} // LIVE SYNC</text>
-  <text x="812" y="318" font-family="{MONO}" font-size="11.5" letter-spacing="1.6" fill="{DIM}">ACTIVE DAYS: {total_active}</text>
-  {barcode(1078, 300, 22)}
+  <text x="302" y="293" font-family="{MONO}" font-size="11" letter-spacing="1.6" fill="{BLUE}">TARGET: @{user.upper()} // LIVE SYNC</text>
+  {barcode(1078, 278, 20)}
+
+  <rect x="0.75" y="0.75" width="{W-1.5}" height="{H-1.5}" fill="none" stroke="#2A3444" stroke-width="1.5"/>
 </svg>
 '''
 
@@ -211,6 +197,10 @@ def main() -> int:
     parser.add_argument("--user", default="mkaif232646")
     parser.add_argument("--output", default="assets/contribution-matrix.svg")
     parser.add_argument("--seed-json", help="JSON {date: level} file instead of fetching")
+    parser.add_argument("--eyes", default="assets/eyes.b64",
+                        help="Base64 JPEG artwork embedded behind the grid")
+    parser.add_argument("--luminance", default="assets/eyes-luminance.json",
+                        help="Per-cell artwork brightness (53x7 JSON list)")
     args = parser.parse_args()
 
     try:
@@ -219,13 +209,15 @@ def main() -> int:
             if args.seed_json
             else fetch_calendar(args.user)
         )
+        eyes_b64 = Path(args.eyes).read_text().strip()
+        luminance = json.loads(Path(args.luminance).read_text())
     except Exception as exc:  # keep the previous SVG if the fetch fails
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(render(args.user, calendar))
+    output.write_text(render(args.user, calendar, eyes_b64, luminance))
     active = sum(1 for lv in calendar.values() if lv > 0)
     print(f"wrote {output} ({len(calendar)} days, {active} active)")
     return 0
