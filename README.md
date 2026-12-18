@@ -29,6 +29,13 @@
   <a href="https://github.com/mkaif232646/ToDo-List-App"><img src="./assets/card-todo.svg" alt="ToDo-List-App — a simple to-do list app built with Python" width="49%" /></a>
 </p>
 <p align="center">
+  <a href="https://github.com/mkaif232646/student-marks-predictor"><img src="./assets/card-marks.svg" alt="Student Marks Predictor — linear regression from scratch predicting student marks" width="49%" /></a>
+  <a href="https://github.com/mkaif232646/spam-message-classifier"><img src="./assets/card-spam.svg" alt="Spam Message Classifier — Naive Bayes from scratch detecting spam messages" width="49%" /></a>
+</p>
+<p align="center">
+  <a href="https://github.com/mkaif232646/expense-tracker"><img src="./assets/card-expense.svg" alt="Expense Tracker — CLI app to track expenses by category and month" width="49%" /></a>
+</p>
+<p align="center">
   <img src="./assets/card-ml.svg" alt="Machine Learning — currently learning" width="98.5%" />
 </p>
 
